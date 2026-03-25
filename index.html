@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CheckMe Live</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f5f7fb;
+    text-align: center;
+    margin-top: 60px;
+}
+
+h1 {
+    color: #1e293b;
+}
+
+.box {
+    background: white;
+    padding: 30px;
+    width: 450px;
+    margin: auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+input {
+    width: 90%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#loader {
+    display: none;
+    margin-top: 20px;
+}
+
+.spinner {
+    margin: auto;
+    width: 40px;
+    height: 40px;
+    border: 4px solid #ccc;
+    border-top: 4px solid #2563eb;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+#result {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#message {
+    margin-top: 10px;
+}
+
+#risk {
+    margin-top: 10px;
+}
+
+/* Progress bar */
+.progress {
+    width: 100%;
+    background: #eee;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    height: 10px;
+    width: 0%;
+    background: red;
+    border-radius: 10px;
+    transition: 1s;
+}
+
+#reasons {
+    margin-top: 15px;
+    font-size: 14px;
+    color: gray;
+}
+
+footer {
+    margin-top: 40px;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔐 CheckMe Live</h1>
+<p>Detect and Monitor Phishing & Scam Websites</p>
+
+<div class="box">
+
+<input type="text" id="urlInput" placeholder="Enter URL">
+<br>
+<button onclick="checkURL()">Scan URL</button>
+
+<div id="loader">
+    <p>🔍 Analyzing URL...</p>
+    <div class="spinner"></div>
+</div>
+
+<p id="result"></p>
+<p id="message"></p>
+
+<p id="risk"></p>
+
+<div class="progress">
+    <div id="progressBar" class="progress-bar"></div>
+</div>
+
+<p id="reasons"></p>
+
+</div>
+
+<footer>
+👨‍💻 Developed by Harishragavendiran & Harisuthan
+</footer>
+
+<script>
+function checkURL() {
+
+    let url = document.getElementById("urlInput").value;
+
+    let loader = document.getElementById("loader");
+    let progressBar = document.getElementById("progressBar");
+
+    loader.style.display = "block";
+    progressBar.style.width = "0%";
+
+    // Clear old results
+    document.getElementById("result").innerText = "";
+    document.getElementById("message").innerText = "";
+    document.getElementById("risk").innerText = "";
+    document.getElementById("reasons").innerText = "";
+
+    // Fake delay for presentation effect 😏
+    setTimeout(() => {
+
+        fetch('/check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: url })
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            loader.style.display = "none";
+
+            document.getElementById("result").innerText =
+                data.result + " (" + data.confidence + "%)";
+
+            document.getElementById("message").innerText = data.message;
+
+            document.getElementById("risk").innerText =
+                "Risk Score: " + data.risk_score + "%";
+
+            // Progress bar animation
+            progressBar.style.width = data.risk_score + "%";
+
+            if (data.result.includes("Safe")) {
+                progressBar.style.background = "green";
+                document.getElementById("result").style.color = "green";
+            } else if (data.result.includes("Suspicious")) {
+                progressBar.style.background = "orange";
+                document.getElementById("result").style.color = "orange";
+            } else {
+                progressBar.style.background = "red";
+                document.getElementById("result").style.color = "red";
+            }
+
+            document.getElementById("reasons").innerText =
+                "Analysis: " + data.reasons.join(" | ");
+
+        });
+
+    }, 1500); // delay
+}
+</script>
+
+</body>
+</html>
